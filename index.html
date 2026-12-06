@@ -97,7 +97,7 @@
   <div id="app" class="max-w-md mx-auto min-h-screen flex flex-col justify-between p-3 pb-6 relative overflow-hidden"></div>
 
   <script>
-    const APP_VERSION = "v1.2";
+    const APP_VERSION = "v1.3";
 
     let state = {
       themeMode: localStorage.getItem('flip7_theme_mode') || 'system',
@@ -351,7 +351,6 @@
     }
 
     function validateRound() {
-      // Sauvegarder l'état complet de la manche avant validation pour permettre une correction
       state.previousRoundSnapshot = {
         round: state.round,
         players: state.players.map(p => ({
@@ -412,7 +411,6 @@
           currentP.totalScore = savedP.totalScoreBefore;
           currentP.hand = [...savedP.handBefore];
         }
-        // Retirer les points ajoutés au classement général
         if (state.leaderboard[savedP.name] !== undefined) {
           state.leaderboard[savedP.name] = Math.max(0, state.leaderboard[savedP.name] - savedP.addedScore);
           if (state.leaderboard[savedP.name] === 0) {
@@ -423,7 +421,6 @@
 
       localStorage.setItem('flip7_leaderboard', JSON.stringify(state.leaderboard));
 
-      // Si on annulait depuis l'écran de victoire, supprimer aussi la dernière entrée de l'historique
       if (state.screen === 'victory' && state.history.length > 0) {
         state.history.pop();
         localStorage.setItem('flip7_history', JSON.stringify(state.history));
@@ -478,7 +475,7 @@
       let startBtn = document.getElementById('start-game-btn');
       if (startBtn) {
         let validNames = state.playerInputs.filter(n => n.trim() !== '');
-        let isValid = state.playerInputs.length >= 3 && validNames.length === state.playerInputs.length;
+        let isValid = state.playerInputs.length >= 2 && validNames.length === state.playerInputs.length;
         startBtn.disabled = !isValid;
         if (isValid) {
           startBtn.classList.remove('opacity-40', 'cursor-not-allowed');
@@ -520,20 +517,23 @@
         `;
       } else if (state.screen === 'setup') {
         let validNames = state.playerInputs.filter(n => n.trim() !== '');
-        let isValid = state.playerInputs.length >= 3 && validNames.length === state.playerInputs.length;
+        let isValid = state.playerInputs.length >= 2 && validNames.length === state.playerInputs.length;
 
         app.innerHTML = `
           <div class="flex justify-between items-center mb-6">
             <button onclick="state.screen='home'; render(); window.scrollTo(0,0);" class="text-xl">🏠</button>
-            <h2 class="text-xl font-bold">Joueurs (3 min. - 18 max.)</h2>
-            <div></div>
+            <div class="text-center">
+              <h2 class="text-xl font-bold">Joueurs (3 rec. · 2 à 18)</h2>
+              ${state.playerInputs.length === 2 ? `<span class="text-[11px] text-amber-400 font-semibold">Mode duel (2 joueurs)</span>` : ''}
+            </div>
+            <div class="w-6"></div>
           </div>
 
           <div class="space-y-3 mb-6">
             ${state.playerInputs.map((name, i) => `
               <div class="flex items-center space-x-2">
                 <input type="text" placeholder="Nom du joueur ${i+1}" value="${name}" oninput="updatePlayerInput(${i}, this.value)" class="flex-1 p-3 rounded-xl ${isDark ? 'bg-gray-800 text-white border-gray-700' : 'bg-white text-gray-900 border-gray-300'} border focus:border-emerald-500 outline-none">
-                ${state.playerInputs.length > 3 ? `
+                ${state.playerInputs.length > 2 ? `
                   <button onclick="state.playerInputs.splice(${i},1); render()" class="p-3 bg-red-500/20 text-red-500 rounded-xl">✕</button>
                 ` : ''}
               </div>
