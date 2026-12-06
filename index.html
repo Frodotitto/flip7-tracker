@@ -2,7 +2,7 @@
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Flip 7 Tracker</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta id="apple-status-bar" name="apple-mobile-web-app-status-bar-style" content="black">
@@ -90,20 +90,22 @@
     }
   </script>
   <style>
-    body { 
-      user-select: none; 
-      -webkit-tap-highlight-color: transparent; 
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      padding-top: env(safe-area-inset-top);
-      padding-bottom: env(safe-area-inset-bottom);
     }
   </style>
 </head>
-<body class="bg-gray-900 text-white min-h-screen transition-colors duration-200">
-  <div id="app" class="max-w-md mx-auto min-h-screen flex flex-col justify-between p-3 pb-6 relative overflow-hidden"></div>
+<body class="bg-gray-900 text-white transition-colors duration-200">
+  <div id="app" class="max-w-md mx-auto h-[100dvh] flex flex-col justify-between px-3 py-3 relative overflow-hidden"></div>
 
   <script>
-    const APP_VERSION = "v1.4";
+    const APP_VERSION = "v1.5";
 
     let state = {
       themeMode: localStorage.getItem('flip7_theme_mode') || 'system',
@@ -402,7 +404,6 @@
       }
       
       render();
-      window.scrollTo(0, 0);
     }
 
     function undoPreviousRound() {
@@ -438,7 +439,6 @@
       state.previousRoundSnapshot = null;
       state.showKeypad = true;
       render();
-      window.scrollTo(0, 0);
     }
 
     function startGame() {
@@ -457,7 +457,6 @@
       state.showKeypad = true;
       state.screen = 'game';
       render();
-      window.scrollTo(0, 0);
     }
 
     function resetLeaderboard() {
@@ -498,9 +497,8 @@
       const app = document.getElementById('app');
       const isDark = isDarkModeActive();
       document.documentElement.className = isDark ? 'dark' : '';
-      document.body.className = `${isDark ? 'bg-gray-900 text-white' : 'bg-gray-100 text-gray-900'} min-h-screen transition-colors duration-200`;
+      document.body.className = `${isDark ? 'bg-gray-900 text-white' : 'bg-gray-100 text-gray-900'} transition-colors duration-200`;
 
-      // Met à jour la barre d'état iOS sans dégradé flou
       const statusBarMeta = document.getElementById('apple-status-bar');
       if (statusBarMeta) {
         statusBarMeta.content = isDark ? 'black' : 'default';
@@ -508,21 +506,21 @@
 
       if (state.screen === 'home') {
         app.innerHTML = `
-          <div class="flex justify-between items-center my-3">
-            <button onclick="state.screen='settings'; render(); window.scrollTo(0,0);" class="p-2 rounded-full ${isDark ? 'bg-gray-800 text-gray-300' : 'bg-gray-200 text-gray-700'}">⚙</button>
+          <div class="flex justify-between items-center pt-1">
+            <button onclick="state.screen='settings'; render();" class="p-2 rounded-full ${isDark ? 'bg-gray-800 text-gray-300' : 'bg-gray-200 text-gray-700'}">⚙</button>
             <h1 class="text-2xl font-bold text-emerald-500">FLIP 7</h1>
             <button onclick="toggleTheme()" class="p-2 rounded-full ${isDark ? 'bg-gray-800 text-gray-300' : 'bg-gray-200 text-gray-700'}">${isDark ? '☀️' : '🌙'}</button>
           </div>
-          <div class="flex-1 flex flex-col justify-center space-y-4 my-8">
-            <div class="text-center mb-6">
+          <div class="flex-1 flex flex-col justify-center space-y-3.5">
+            <div class="text-center mb-4">
               <div class="w-20 h-20 bg-emerald-500 rounded-2xl mx-auto flex items-center justify-center text-3xl font-black text-white shadow-lg mb-2">7</div>
               <p class="text-sm opacity-60">You play, We calculate</p>
             </div>
-            <button onclick="state.screen='setup'; render(); window.scrollTo(0,0);" class="w-full py-4 bg-emerald-500 text-white text-lg font-bold rounded-2xl shadow-lg active:scale-95 transition">NOUVELLE PARTIE</button>
-            <button onclick="state.screen='history'; render(); window.scrollTo(0,0);" class="w-full py-3 ${isDark ? 'bg-gray-800 text-gray-200' : 'bg-white text-gray-800 border border-gray-200'} text-base font-semibold rounded-2xl active:scale-95 transition shadow-sm">Historique des matchs</button>
-            <button onclick="state.screen='standings'; render(); window.scrollTo(0,0);" class="w-full py-3 ${isDark ? 'bg-gray-800 text-gray-200' : 'bg-white text-gray-800 border border-gray-200'} text-base font-semibold rounded-2xl active:scale-95 transition shadow-sm">🏆 Classement Général</button>
+            <button onclick="state.screen='setup'; render();" class="w-full py-4 bg-emerald-500 text-white text-lg font-bold rounded-2xl shadow-lg active:scale-95 transition">NOUVELLE PARTIE</button>
+            <button onclick="state.screen='history'; render();" class="w-full py-3.5 ${isDark ? 'bg-gray-800 text-gray-200' : 'bg-white text-gray-800 border border-gray-200'} text-base font-semibold rounded-2xl active:scale-95 transition shadow-sm">Historique des matchs</button>
+            <button onclick="state.screen='standings'; render();" class="w-full py-3.5 ${isDark ? 'bg-gray-800 text-gray-200' : 'bg-white text-gray-800 border border-gray-200'} text-base font-semibold rounded-2xl active:scale-95 transition shadow-sm">🏆 Classement Général</button>
           </div>
-          <div class="text-center py-4 text-xs font-medium">
+          <div class="text-center pb-1 text-xs font-medium">
             <div class="text-pink-500">Fait par amour pour Adeline &lt;3</div>
             <div class="opacity-40 text-[10px] mt-0.5">${APP_VERSION}</div>
           </div>
@@ -532,33 +530,35 @@
         let isValid = state.playerInputs.length >= 2 && validNames.length === state.playerInputs.length;
 
         app.innerHTML = `
-          <div class="flex justify-between items-center mb-6">
-            <button onclick="state.screen='home'; render(); window.scrollTo(0,0);" class="text-xl">🏠</button>
+          <div class="flex justify-between items-center pt-1 mb-3 shrink-0">
+            <button onclick="state.screen='home'; render();" class="text-xl p-1">🏠</button>
             <div class="text-center">
-              <h2 class="text-xl font-bold">Joueurs (3 rec. · 2 à 18)</h2>
-              ${state.playerInputs.length === 2 ? `<span class="text-[11px] text-amber-400 font-semibold">Mode duel (2 joueurs)</span>` : ''}
+              <h2 class="text-lg font-bold">Joueurs (3 rec. · 2 à 18)</h2>
+              ${state.playerInputs.length === 2 ? `<span class="text-[11px] text-amber-400 font-semibold block -mt-0.5">Mode duel (2 joueurs)</span>` : ''}
             </div>
-            <div class="w-6"></div>
+            <div class="w-7"></div>
           </div>
 
-          <div class="space-y-3 mb-6">
+          <div class="flex-1 overflow-y-auto space-y-2.5 pr-0.5 flex flex-col justify-center">
             ${state.playerInputs.map((name, i) => `
-              <div class="flex items-center space-x-2">
-                <input type="text" placeholder="Nom du joueur ${i+1}" value="${name}" oninput="updatePlayerInput(${i}, this.value)" class="flex-1 p-3 rounded-xl ${isDark ? 'bg-gray-800 text-white border-gray-700' : 'bg-white text-gray-900 border-gray-300'} border focus:border-emerald-500 outline-none">
+              <div class="flex items-center space-x-2 shrink-0">
+                <input type="text" placeholder="Nom du joueur ${i+1}" value="${name}" oninput="updatePlayerInput(${i}, this.value)" class="flex-1 p-3 rounded-xl ${isDark ? 'bg-gray-800 text-white border-gray-700' : 'bg-white text-gray-900 border-gray-300'} border focus:border-emerald-500 outline-none text-sm">
                 ${state.playerInputs.length > 2 ? `
-                  <button onclick="state.playerInputs.splice(${i},1); render()" class="p-3 bg-red-500/20 text-red-500 rounded-xl">✕</button>
+                  <button onclick="state.playerInputs.splice(${i},1); render()" class="p-3 bg-red-500/20 text-red-500 rounded-xl text-sm">✕</button>
                 ` : ''}
               </div>
             `).join('')}
           </div>
 
-          ${state.playerInputs.length < 18 ? `
-            <button onclick="state.playerInputs.push(''); render()" class="w-full py-3 ${isDark ? 'bg-gray-800 text-gray-200' : 'bg-gray-200 text-gray-800'} font-semibold rounded-xl mb-4">+ Ajouter un joueur</button>
-          ` : ''}
+          <div class="pt-3 space-y-2.5 shrink-0">
+            ${state.playerInputs.length < 18 ? `
+              <button onclick="state.playerInputs.push(''); render()" class="w-full py-3 ${isDark ? 'bg-gray-800 text-gray-200' : 'bg-gray-200 text-gray-800'} font-semibold rounded-xl text-sm active:scale-95 transition">+ Ajouter un joueur</button>
+            ` : ''}
 
-          <button id="start-game-btn" onclick="startGame()" ${!isValid ? 'disabled' : ''} class="w-full py-4 bg-emerald-500 text-white font-bold rounded-xl shadow transition ${!isValid ? 'opacity-40 cursor-not-allowed' : 'active:scale-95'}">
-            COMMENCER LA PARTIE
-          </button>
+            <button id="start-game-btn" onclick="startGame()" ${!isValid ? 'disabled' : ''} class="w-full py-3.5 bg-emerald-500 text-white font-bold rounded-xl shadow transition ${!isValid ? 'opacity-40 cursor-not-allowed' : 'active:scale-95'}">
+              COMMENCER LA PARTIE
+            </button>
+          </div>
         `;
       } else if (state.screen === 'game') {
         let sortedPlayers = [...state.players].sort((a, b) => b.totalScore - a.totalScore);
@@ -567,15 +567,15 @@
         let globalUsage = getGlobalCardUsage();
 
         app.innerHTML = `
-          <div class="flex justify-between items-center mb-2">
-            <button onclick="if(confirm('Quitter la partie ?')) { state.screen='home'; render(); window.scrollTo(0,0); }" class="text-xs bg-red-500/20 text-red-500 px-2.5 py-1 rounded-lg font-bold">Quitter</button>
+          <div class="flex justify-between items-center pt-1 mb-2 shrink-0">
+            <button onclick="if(confirm('Quitter la partie ?')) { state.screen='home'; render(); }" class="text-xs bg-red-500/20 text-red-500 px-2.5 py-1 rounded-lg font-bold">Quitter</button>
             <h2 class="text-base font-bold text-center">Round ${state.round}</h2>
             ${state.previousRoundSnapshot ? `
               <button onclick="undoPreviousRound()" class="text-[11px] bg-amber-500/20 text-amber-400 px-2.5 py-1 rounded-lg font-bold active:scale-95 transition">↩ Corriger R${state.previousRoundSnapshot.round}</button>
             ` : `<div class="w-16"></div>`}
           </div>
 
-          <div class="space-y-2 mb-2 flex-1 overflow-y-auto ${state.showKeypad ? 'pb-60' : 'max-h-[76vh]'} transition-all duration-300">
+          <div class="space-y-2 flex-1 overflow-y-auto ${state.showKeypad ? 'pb-56' : 'pb-2'} transition-all duration-300">
             ${sortedPlayers.map(p => {
               let sortedHand = getSortedHand(p.hand);
               let score = calculateHandScore(p.hand);
@@ -630,21 +630,21 @@
                   let isDisabled = isStockDepleted || isHandFull;
 
                   return `
-                    <button onclick="toggleCard(${num})" ${isDisabled ? 'disabled' : ''} class="h-10 rounded-lg font-bold text-sm flex items-center justify-center transition ${CARD_COLORS[num]} ${isPickedByActive ? 'ring-4 ring-white scale-95 shadow' : isDisabled ? 'opacity-20 cursor-not-allowed grayscale' : 'active:scale-90'}">
+                    <button onclick="toggleCard(${num})" ${isDisabled ? 'disabled' : ''} class="h-9 rounded-lg font-bold text-sm flex items-center justify-center transition ${CARD_COLORS[num]} ${isPickedByActive ? 'ring-4 ring-white scale-95 shadow' : isDisabled ? 'opacity-20 cursor-not-allowed grayscale' : 'active:scale-90'}">
                       ${num}
                     </button>
                   `;
                 }).join('')}
               </div>
 
-              <div class="grid grid-cols-6 gap-1.5 mb-2.5">
+              <div class="grid grid-cols-6 gap-1.5 mb-2">
                 ${['+2','+4','+6','+8','+10','x2'].map(mod => {
                   let isPickedByActive = activeP.hand.includes(mod);
                   let isPickedByAny = (globalUsage[mod] || 0) >= 1;
                   let isDisabled = isPickedByAny && !isPickedByActive;
 
                   return `
-                    <button onclick="toggleCard('${mod}')" ${isDisabled ? 'disabled' : ''} class="h-10 rounded-lg font-bold text-xs flex items-center justify-center transition ${isPickedByActive ? 'bg-orange-500 text-white ring-4 ring-white scale-95 shadow' : isDisabled ? 'bg-gray-500/30 text-gray-400 opacity-20 cursor-not-allowed' : 'bg-orange-500 text-white active:scale-90'}">
+                    <button onclick="toggleCard('${mod}')" ${isDisabled ? 'disabled' : ''} class="h-9 rounded-lg font-bold text-xs flex items-center justify-center transition ${isPickedByActive ? 'bg-orange-500 text-white ring-4 ring-white scale-95 shadow' : isDisabled ? 'bg-gray-500/30 text-gray-400 opacity-20 cursor-not-allowed' : 'bg-orange-500 text-white active:scale-90'}">
                       ${mod}
                     </button>
                   `;
@@ -652,14 +652,14 @@
               </div>
 
               <div class="text-center">
-                <button onclick="state.showKeypad=false; render()" class="px-5 py-1.5 bg-blue-600/90 text-white font-semibold text-xs rounded-full shadow active:scale-95 transition inline-flex items-center space-x-1">
+                <button onclick="state.showKeypad=false; render()" class="px-5 py-1 bg-blue-600/90 text-white font-semibold text-xs rounded-full shadow active:scale-95 transition inline-flex items-center space-x-1">
                   <span>Masquer le clavier</span>
                   <span>✕</span>
                 </button>
               </div>
             </div>
           ` : `
-            <div class="space-y-2 my-1">
+            <div class="space-y-2 pt-2 shrink-0">
               <button onclick="state.showKeypad=true; render()" class="w-full py-2.5 ${isDark ? 'bg-gray-800 text-gray-200' : 'bg-gray-200 text-gray-800'} font-semibold text-xs rounded-xl shadow transition">
                 ✏️ Ouvrir le clavier de saisie
               </button>
@@ -676,88 +676,94 @@
         app.innerHTML = `
           <canvas id="celebration-canvas" class="fixed inset-0 pointer-events-none z-10 w-full h-full"></canvas>
 
-          <div class="flex-1 flex flex-col justify-center items-center text-center my-6 z-20 relative">
-            <div class="text-6xl mb-3 animate-bounce">🎉</div>
-            <h2 class="text-3xl font-black text-emerald-500 mb-1">Victoire de ${state.winner.name} !</h2>
-            <p class="opacity-60 mb-6">Score atteint : ${state.winner.totalScore} pts / 200</p>
+          <div class="flex-1 flex flex-col justify-center items-center text-center z-20 relative overflow-y-auto">
+            <div class="text-5xl mb-2 animate-bounce">🎉</div>
+            <h2 class="text-2xl font-black text-emerald-500 mb-1">Victoire de ${state.winner.name} !</h2>
+            <p class="text-sm opacity-60 mb-4">Score atteint : ${state.winner.totalScore} pts / 200</p>
             
-            <div class="w-full space-y-2 mb-6 ${isDark ? 'bg-gray-800/90 border-gray-700' : 'bg-white/90 border-gray-200'} p-4 rounded-2xl border shadow-lg backdrop-blur">
-              <h3 class="text-sm font-bold opacity-60 mb-2">Score final de la partie</h3>
+            <div class="w-full space-y-1.5 mb-5 ${isDark ? 'bg-gray-800/90 border-gray-700' : 'bg-white/90 border-gray-200'} p-3.5 rounded-2xl border shadow-lg backdrop-blur max-h-[38dvh] overflow-y-auto">
+              <h3 class="text-xs font-bold opacity-60 mb-1">Score final de la partie</h3>
               ${sorted.map((p, i) => `
-                <div class="flex justify-between items-center py-1 border-b border-gray-700/20 last:border-0">
+                <div class="flex justify-between items-center py-1 border-b border-gray-700/20 last:border-0 text-sm">
                   <span class="font-semibold">${i+1}. ${p.name}</span>
                   <span class="font-bold text-emerald-500">${p.totalScore} pts</span>
                 </div>
               `).join('')}
             </div>
 
-            <button onclick="startGame()" class="w-full py-4 bg-emerald-500 text-white font-bold text-lg rounded-2xl shadow-lg active:scale-95 transition mb-3">RECOMMENCER UNE PARTIE</button>
+            <button onclick="startGame()" class="w-full py-3.5 bg-emerald-500 text-white font-bold text-base rounded-2xl shadow-lg active:scale-95 transition mb-2.5">RECOMMENCER UNE PARTIE</button>
             ${state.previousRoundSnapshot ? `
-              <button onclick="undoPreviousRound()" class="w-full py-3 bg-amber-500/20 text-amber-400 font-semibold rounded-2xl mb-3">↩ Corriger la dernière manche (R${state.previousRoundSnapshot.round})</button>
+              <button onclick="undoPreviousRound()" class="w-full py-2.5 bg-amber-500/20 text-amber-400 text-sm font-semibold rounded-2xl mb-2.5">↩ Corriger la dernière manche (R${state.previousRoundSnapshot.round})</button>
             ` : ''}
-            <button onclick="state.screen='home'; render(); window.scrollTo(0,0);" class="w-full py-3 ${isDark ? 'bg-gray-800 text-gray-300' : 'bg-gray-200 text-gray-700'} font-semibold rounded-2xl">Retour à l'accueil</button>
+            <button onclick="state.screen='home'; render();" class="w-full py-2.5 ${isDark ? 'bg-gray-800 text-gray-300' : 'bg-gray-200 text-gray-700'} text-sm font-semibold rounded-2xl">Retour à l'accueil</button>
           </div>
         `;
         startCelebrationAnimation();
       } else if (state.screen === 'standings') {
         let entries = Object.entries(state.leaderboard).sort((a, b) => b[1] - a[1]);
         app.innerHTML = `
-          <div class="flex justify-between items-center mb-6">
-            <button onclick="state.screen='home'; render(); window.scrollTo(0,0);" class="text-xl">🏠</button>
-            <h2 class="text-xl font-bold">Classement Général</h2>
-            <div></div>
+          <div class="flex justify-between items-center pt-1 mb-3 shrink-0">
+            <button onclick="state.screen='home'; render();" class="text-xl p-1">🏠</button>
+            <h2 class="text-lg font-bold">Classement Général</h2>
+            <div class="w-7"></div>
           </div>
 
-          <div class="space-y-3 mb-6 flex-1 overflow-y-auto">
-            ${entries.length === 0 ? '<p class="text-center opacity-50 py-8">Aucun score enregistré</p>' : ''}
+          <div class="space-y-2.5 flex-1 overflow-y-auto">
+            ${entries.length === 0 ? '<p class="text-center opacity-50 py-8 text-sm">Aucun score enregistré</p>' : ''}
             ${entries.map(([name, score], rank) => `
-              <div class="p-4 rounded-2xl ${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'} flex justify-between items-center border shadow-sm">
+              <div class="p-3.5 rounded-2xl ${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'} flex justify-between items-center border shadow-sm">
                 <div class="flex items-center space-x-3">
-                  <span class="text-lg font-black ${rank===0 ? 'text-yellow-500' : 'opacity-40'}">#${rank+1}</span>
-                  <span class="font-bold text-lg">${name}</span>
+                  <span class="text-base font-black ${rank===0 ? 'text-yellow-500' : 'opacity-40'}">#${rank+1}</span>
+                  <span class="font-bold text-base">${name}</span>
                 </div>
-                <span class="text-2xl font-black text-emerald-500">${score} pts</span>
+                <span class="text-xl font-black text-emerald-500">${score} pts</span>
               </div>
             `).join('')}
           </div>
 
           ${entries.length > 0 ? `
-            <button onclick="resetLeaderboard()" class="w-full py-3 bg-red-500/20 text-red-500 font-semibold rounded-xl">
-              Réinitialiser le classement à 0
-            </button>
+            <div class="pt-3 shrink-0">
+              <button onclick="resetLeaderboard()" class="w-full py-3 bg-red-500/20 text-red-500 text-sm font-semibold rounded-xl">
+                Réinitialiser le classement à 0
+              </button>
+            </div>
           ` : ''}
         `;
       } else if (state.screen === 'history') {
         app.innerHTML = `
-          <div class="flex justify-between items-center mb-6">
-            <button onclick="state.screen='home'; render(); window.scrollTo(0,0);" class="text-xl">🏠</button>
-            <h2 class="text-xl font-bold">Historique</h2>
-            <div></div>
+          <div class="flex justify-between items-center pt-1 mb-3 shrink-0">
+            <button onclick="state.screen='home'; render();" class="text-xl p-1">🏠</button>
+            <h2 class="text-lg font-bold">Historique</h2>
+            <div class="w-7"></div>
           </div>
-          <div class="space-y-3 mb-6 flex-1 overflow-y-auto">
-            ${state.history.length === 0 ? '<p class="text-center opacity-50 py-8">Aucun match enregistré</p>' : ''}
+          <div class="space-y-2.5 flex-1 overflow-y-auto">
+            ${state.history.length === 0 ? '<p class="text-center opacity-50 py-8 text-sm">Aucun match enregistré</p>' : ''}
             ${state.history.map(m => `
-              <div class="p-4 rounded-2xl ${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'} border shadow-sm">
+              <div class="p-3.5 rounded-2xl ${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'} border shadow-sm">
                 <div class="flex justify-between text-xs opacity-60 mb-1">
                   <span>${m.date}</span>
                   <span>🏆 Vainqueur: ${m.winner}</span>
                 </div>
-                <div class="text-sm font-medium opacity-80">${m.scores}</div>
+                <div class="text-xs font-medium opacity-80">${m.scores}</div>
               </div>
             `).join('')}
           </div>
-          ${state.history.length > 0 ? `<button onclick="clearHistory()" class="w-full py-3 bg-red-500/20 text-red-500 font-semibold rounded-xl">Effacer l'historique</button>` : ''}
+          ${state.history.length > 0 ? `
+            <div class="pt-3 shrink-0">
+              <button onclick="clearHistory()" class="w-full py-3 bg-red-500/20 text-red-500 text-sm font-semibold rounded-xl">Effacer l'historique</button>
+            </div>
+          ` : ''}
         `;
       } else if (state.screen === 'settings') {
         app.innerHTML = `
-          <div class="flex justify-between items-center mb-6">
-            <button onclick="state.screen='home'; render(); window.scrollTo(0,0);" class="text-xl">🏠</button>
-            <h2 class="text-xl font-bold">Réglages & Règles</h2>
-            <div></div>
+          <div class="flex justify-between items-center pt-1 mb-3 shrink-0">
+            <button onclick="state.screen='home'; render();" class="text-xl p-1">🏠</button>
+            <h2 class="text-lg font-bold">Réglages & Règles</h2>
+            <div class="w-7"></div>
           </div>
-          <div class="space-y-6">
+          <div class="space-y-4 flex-1 overflow-y-auto">
             <div class="p-4 rounded-2xl ${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'} border shadow-sm">
-              <span class="font-semibold block mb-3">Apparence / Thème</span>
+              <span class="font-semibold text-sm block mb-2.5">Apparence / Thème</span>
               <div class="grid grid-cols-3 gap-2">
                 <button onclick="setThemeMode('system')" class="py-2 text-xs font-bold rounded-xl border ${state.themeMode==='system' ? 'bg-emerald-500 text-white border-emerald-500' : (isDark ? 'bg-gray-700 text-gray-300 border-gray-600' : 'bg-gray-100 text-gray-700 border-gray-300')}">📱 Système</button>
                 <button onclick="setThemeMode('dark')" class="py-2 text-xs font-bold rounded-xl border ${state.themeMode==='dark' ? 'bg-emerald-500 text-white border-emerald-500' : (isDark ? 'bg-gray-700 text-gray-300 border-gray-600' : 'bg-gray-100 text-gray-700 border-gray-300')}">🌙 Sombre</button>
@@ -765,8 +771,8 @@
               </div>
             </div>
 
-            <div class="p-4 rounded-2xl ${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'} border shadow-sm space-y-2 text-sm opacity-80">
-              <h3 class="font-bold opacity-100 text-base mb-1">Règles du Flip 7</h3>
+            <div class="p-4 rounded-2xl ${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'} border shadow-sm space-y-2 text-xs opacity-80">
+              <h3 class="font-bold opacity-100 text-sm mb-1">Règles du Flip 7</h3>
               <p>• <strong>Décompte des cartes</strong> : Le nombre de cartes dans la pioche correspond à la valeur de la carte (ex: 12 fois le 12, 1 fois le 0, 1 fois le 1).</p>
               <p>• <strong>Calcul du score</strong> : (Somme des cartes Numéro × 2 si x2) + Bonus de points + 15 pts si Flip 7.</p>
               <p>• <strong>Fin de partie</strong> : Déclenchée automatiquement dès qu'un joueur atteint 200 points.</p>
