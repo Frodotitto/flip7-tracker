@@ -97,7 +97,7 @@
   <div id="app" class="max-w-md mx-auto min-h-screen flex flex-col justify-between p-3 pb-6 relative overflow-hidden"></div>
 
   <script>
-    const APP_VERSION = "v1.1";
+    const APP_VERSION = "v1.2";
 
     let state = {
       themeMode: localStorage.getItem('flip7_theme_mode') || 'system',
@@ -109,6 +109,7 @@
       round: 1,
       targetScore: 200,
       winner: null,
+      previousRoundSnapshot: null,
       history: JSON.parse(localStorage.getItem('flip7_history') || '[]'),
       leaderboard: JSON.parse(localStorage.getItem('flip7_leaderboard') || '{}')
     };
@@ -350,6 +351,18 @@
     }
 
     function validateRound() {
+      // Sauvegarder l'état complet de la manche avant validation pour permettre une correction
+      state.previousRoundSnapshot = {
+        round: state.round,
+        players: state.players.map(p => ({
+          id: p.id,
+          name: p.name,
+          totalScoreBefore: p.totalScore,
+          handBefore: [...p.hand],
+          addedScore: calculateHandScore(p.hand)
+        }))
+      };
+
       let gameFinished = false;
       
       state.players.forEach(p => {
@@ -387,6 +400,44 @@
       window.scrollTo(0, 0);
     }
 
+    function undoPreviousRound() {
+      if (!state.previousRoundSnapshot) return;
+      if (!confirm(`Revenir au Round ${state.previousRoundSnapshot.round} pour modifier les cartes ?`)) return;
+
+      const snap = state.previousRoundSnapshot;
+
+      snap.players.forEach(savedP => {
+        let currentP = state.players.find(p => p.id === savedP.id);
+        if (currentP) {
+          currentP.totalScore = savedP.totalScoreBefore;
+          currentP.hand = [...savedP.handBefore];
+        }
+        // Retirer les points ajoutés au classement général
+        if (state.leaderboard[savedP.name] !== undefined) {
+          state.leaderboard[savedP.name] = Math.max(0, state.leaderboard[savedP.name] - savedP.addedScore);
+          if (state.leaderboard[savedP.name] === 0) {
+            delete state.leaderboard[savedP.name];
+          }
+        }
+      });
+
+      localStorage.setItem('flip7_leaderboard', JSON.stringify(state.leaderboard));
+
+      // Si on annulait depuis l'écran de victoire, supprimer aussi la dernière entrée de l'historique
+      if (state.screen === 'victory' && state.history.length > 0) {
+        state.history.pop();
+        localStorage.setItem('flip7_history', JSON.stringify(state.history));
+        state.winner = null;
+        state.screen = 'game';
+      }
+
+      state.round = snap.round;
+      state.previousRoundSnapshot = null;
+      state.showKeypad = true;
+      render();
+      window.scrollTo(0, 0);
+    }
+
     function startGame() {
       localStorage.setItem('flip7_saved_names', JSON.stringify(state.playerInputs));
       state.players = state.playerInputs.map((name, i) => ({
@@ -399,6 +450,7 @@
       state.activePlayerId = 1;
       state.round = 1;
       state.winner = null;
+      state.previousRoundSnapshot = null;
       state.showKeypad = true;
       state.screen = 'game';
       render();
@@ -505,8 +557,10 @@
         app.innerHTML = `
           <div class="flex justify-between items-center mb-2">
             <button onclick="if(confirm('Quitter la partie ?')) { state.screen='home'; render(); window.scrollTo(0,0); }" class="text-xs bg-red-500/20 text-red-500 px-2.5 py-1 rounded-lg font-bold">Quitter</button>
-            <h2 class="text-base font-bold flex-1 text-center pr-12">Round ${state.round}</h2>
-            <div></div>
+            <h2 class="text-base font-bold text-center">Round ${state.round}</h2>
+            ${state.previousRoundSnapshot ? `
+              <button onclick="undoPreviousRound()" class="text-[11px] bg-amber-500/20 text-amber-400 px-2.5 py-1 rounded-lg font-bold active:scale-95 transition">↩ Corriger R${state.previousRoundSnapshot.round}</button>
+            ` : `<div class="w-16"></div>`}
           </div>
 
           <div class="space-y-2 mb-2 flex-1 overflow-y-auto ${state.showKeypad ? 'pb-60' : 'max-h-[76vh]'} transition-all duration-300">
@@ -626,6 +680,9 @@
             </div>
 
             <button onclick="startGame()" class="w-full py-4 bg-emerald-500 text-white font-bold text-lg rounded-2xl shadow-lg active:scale-95 transition mb-3">RECOMMENCER UNE PARTIE</button>
+            ${state.previousRoundSnapshot ? `
+              <button onclick="undoPreviousRound()" class="w-full py-3 bg-amber-500/20 text-amber-400 font-semibold rounded-2xl mb-3">↩ Corriger la dernière manche (R${state.previousRoundSnapshot.round})</button>
+            ` : ''}
             <button onclick="state.screen='home'; render(); window.scrollTo(0,0);" class="w-full py-3 ${isDark ? 'bg-gray-800 text-gray-300' : 'bg-gray-200 text-gray-700'} font-semibold rounded-2xl">Retour à l'accueil</button>
           </div>
         `;
